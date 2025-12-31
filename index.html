@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketHub - Marketplace Multivendor Completo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0a7ea4; --primary-hover: #086b8a; --bg: #f0f2f5; --surface: #fff;
+            --text: #050505; --text-secondary: #65676b; --border: #e4e6eb; --shadow: rgba(0,0,0,0.1);
+            --hover-bg: #f2f3f5; --success: #42b883; --warning: #f59e0b; --danger: #ef4444;
+        }
+        body { font-family: 'Work Sans', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.5rem 1rem; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 4px var(--shadow); }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .logo { font-size: 1.75rem; font-weight: 700; color: var(--primary); cursor: pointer; letter-spacing: -0.5px; }
+        .search-bar { flex: 1; max-width: 600px; position: relative; }
+        .search-bar input { width: 100%; padding: 0.625rem 1rem 0.625rem 2.5rem; border: 1px solid var(--border); border-radius: 50px; font-size: 0.9375rem; background: var(--bg); }
+        .search-bar input:focus { outline: none; background: var(--surface); border-color: var(--primary); }
+        .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--hover-bg); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; position: relative; }
+        .icon-btn:hover { background: var(--border); }
+        .icon-btn.active { background: var(--primary); color: white; }
+        .badge { position: absolute; top: -4px; right: -4px; background: #e41e3f; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .user-menu { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #14a0d1); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; cursor: pointer; font-size: 0.875rem; position: relative; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow); min-width: 250px; display: none; z-index: 1001; }
+        .user-dropdown.active { display: block; }
+        .dropdown-header { padding: 1rem; border-bottom: 1px solid var(--border); }
+        .dropdown-name { font-weight: 600; font-size: 0.9375rem; }
+        .dropdown-role { font-size: 0.8125rem; color: var(--text-secondary); }
+        .dropdown-item { padding: 0.75rem 1rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 0.75rem; }
+        .dropdown-item:hover { background: var(--hover-bg); }
+        .main-container { max-width: 1400px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: 280px 1fr 320px; gap: 1.5rem; }
+        .sidebar { position: sticky; top: 80px; height: fit-content; }
+        .sidebar-section { background: var(--surface); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 2px var(--shadow); }
+        .sidebar-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; }
+        .menu-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: 6px; cursor: pointer; transition: background 0.2s; margin-bottom: 0.25rem; }
+        .menu-item:hover { background: var(--hover-bg); }
+        .menu-item.active { background: var(--primary); color: white; }
+        .role-selector { background: var(--surface); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 2px var(--shadow); }
+        .role-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+        .role-btn { padding: 0.75rem 0.5rem; border: 2px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font-weight: 600; transition: all 0.2s; text-align: center; font-size: 0.875rem; }
+        .role-btn:hover { border-color: var(--primary); }
+        .role-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .feed { min-height: 100vh; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        .create-post { background: var(--surface); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 2px var(--shadow); }
+        .create-post-header { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+        .create-post-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); flex-shrink: 0; }
+        .create-post-input { flex: 1; background: var(--hover-bg); border: none; border-radius: 50px; padding: 0.625rem 1rem; cursor: pointer; color: var(--text-secondary); }
+        .create-post-actions { display: flex; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+        .action-btn { flex: 1; padding: 0.5rem; border: none; background: transparent; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 500; color: var(--text-secondary); transition: background 0.2s; font-size: 0.875rem; }
+        .action-btn:hover { background: var(--hover-bg); }
+        .store-card { background: var(--surface); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; box-shadow: 0 1px 2px var(--shadow); transition: box-shadow 0.3s; }
+        .store-card:hover { box-shadow: 0 4px 12px var(--shadow); }
+        .store-header { display: flex; align-items: center; padding: 1rem; gap: 0.75rem; }
+        .store-avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+        .store-info { flex: 1; min-width: 0; }
+        .store-name { font-weight: 600; font-size: 0.9375rem; }
+        .store-meta { font-size: 0.8125rem; color: var(--text-secondary); }
+        .store-follow-btn { padding: 0.5rem 1.5rem; border: none; border-radius: 6px; background: var(--primary); color: white; font-weight: 600; cursor: pointer; transition: background 0.2s; font-size: 0.875rem; white-space: nowrap; }
+        .store-follow-btn:hover { background: var(--primary-hover); }
+        .store-follow-btn.following { background: var(--hover-bg); color: var(--text); }
+        .store-content { padding: 0 1rem 1rem; }
+        .store-description { margin-bottom: 1rem; font-size: 0.9375rem; }
+        .store-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; margin-bottom: 1rem; }
+        .gallery-item { aspect-ratio: 1; border-radius: 4px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
+        .gallery-item:hover { transform: scale(1.05); }
+        .store-actions { display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+        .action-link { flex: 1; padding: 0.5rem; text-align: center; color: var(--text-secondary); font-weight: 500; font-size: 0.875rem; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+        .action-link:hover { background: var(--hover-bg); }
+        .action-link.liked { color: var(--primary); }
+        .filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .filter-chip { padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 50px; background: var(--surface); cursor: pointer; white-space: nowrap; font-size: 0.875rem; transition: all 0.2s; }
+        .filter-chip:hover { background: var(--hover-bg); }
+        .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .product-card { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px var(--shadow); transition: all 0.3s; cursor: pointer; }
+        .product-card:hover { box-shadow: 0 4px 12px var(--shadow); transform: translateY(-2px); }
+        .product-image { width: 100%; aspect-ratio: 1; }
+        .product-info { padding: 1rem; }
+        .product-name { font-weight: 600; font-size: 0.9375rem; margin-bottom: 0.25rem; }
+        .product-price { color: var(--primary); font-weight: 700; font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .product-store { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .stat-card { background: var(--surface); padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 2px var(--shadow); text-align: center; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem; }
+        .table-container { background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px var(--shadow); margin-bottom: 1rem; }
+        .table-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .table-header h3 { font-size: 1.125rem; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1rem; background: var(--hover-bg); font-weight: 600; font-size: 0.875rem; color: var(--text-secondary); }
+        td { padding: 1rem; border-top: 1px solid var(--border); }
+        tr:hover { background: var(--hover-bg); }
+        .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8125rem; font-weight: 600; }
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+        .btn { padding: 0.625rem 1.25rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.9375rem; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--hover-bg); color: var(--text); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 0.375rem 0.875rem; font-size: 0.8125rem; }
+        .cart-item { display: flex; gap: 1rem; padding: 1rem; background: var(--surface); border-radius: 8px; margin-bottom: 1rem; box-shadow: 0 1px 2px var(--shadow); }
+        .cart-item-image { width: 80px; height: 80px; border-radius: 8px; flex-shrink: 0; }
+        .cart-item-info { flex: 1; min-width: 0; }
+        .cart-item-name { font-weight: 600; margin-bottom: 0.25rem; }
+        .cart-item-store { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+        .cart-item-price { color: var(--primary); font-weight: 700; }
+        .cart-item-actions { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 0.5rem; }
+        .quantity-selector { display: flex; align-items: center; gap: 0.5rem; }
+        .quantity-btn { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .quantity-btn:hover { background: var(--hover-bg); }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--surface); border-radius: 8px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; animation: modalSlideIn 0.3s ease-out; }
+        @keyframes modalSlideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.25rem; font-weight: 600; }
+        .close-modal { width: 36px; height: 36px; border-radius: 50%; background: var(--hover-bg); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: var(--text-secondary); }
+        .close-modal:hover { background: var(--border); }
+        .modal-body { padding: 1.5rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9375rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9375rem; font-family: inherit; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        .submit-btn { width: 100%; padding: 0.75rem; border: none; border-radius: 6px; background: var(--primary); color: white; font-weight: 600; font-size: 1rem; cursor: pointer; }
+        .submit-btn:hover { background: var(--primary-hover); }
+        .right-sidebar { position: sticky; top: 80px; height: fit-content; }
+        .suggestions-section { background: var(--surface); border-radius: 8px; padding: 1rem; box-shadow: 0 1px 2px var(--shadow); margin-bottom: 1rem; }
+        .suggestions-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .suggestions-header h3 { font-size: 1rem; font-weight: 600; }
+        .see-all { color: var(--primary); font-size: 0.875rem; cursor: pointer; }
+        .suggestion-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; }
+        .suggestion-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; }
+        .suggestion-info { flex: 1; min-width: 0; }
+        .suggestion-name { font-weight: 600; font-size: 0.875rem; }
+        .suggestion-category { font-size: 0.8125rem; color: var(--text-secondary); }
+        .follow-btn-sm { padding: 0.375rem 1rem; border: none; border-radius: 6px; background: var(--primary); color: white; font-weight: 600; cursor: pointer; font-size: 0.8125rem; white-space: nowrap; }
+        .follow-btn-sm:hover { background: var(--primary-hover); }
+        .notification-item { padding: 1rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s; }
+        .notification-item:hover { background: var(--hover-bg); }
+        .notification-item.unread { background: #f0f9ff; }
+        .notification-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .notification-text { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+        .notification-time { font-size: 0.75rem; color: var(--text-secondary); }
+        @media (max-width: 1200px) { .main-container { grid-template-columns: 1fr 320px; } .sidebar { display: none; } }
+        @media (max-width: 768px) { .main-container { grid-template-columns: 1fr; } .right-sidebar { display: none; } .search-bar { margin: 0 0.5rem; } .logo { font-size: 1.5rem; } .products-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" onclick="showView('feed')">MarketHub</div>
+            <div class="search-bar">
+                <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="searchInput" placeholder="Buscar tiendas, productos, vendedores...">
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn active" onclick="showView('feed')"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+                <button class="icon-btn" onclick="showView('marketplace')"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></button>
+                <button class="icon-btn" onclick="openModal('notificationModal')"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="badge" id="notificationBadge">3</span></button>
+                <button class="icon-btn" onclick="showView('cart')" id="cartBtn"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span class="badge" id="cartBadge">2</span></button>
+                <div class="user-menu" onclick="toggleUserDropdown()"><span id="userInitials">MG</span></div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-header"><div class="dropdown-name" id="userName">María González</div><div class="dropdown-role" id="userRole">Comprador</div></div>
+                    <div class="dropdown-item" onclick="showView('myStores')"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Mis Tiendas</div>
+                    <div class="dropdown-item" onclick="showView('orders')"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Mis Pedidos</div>
+                    <div class="dropdown-item" onclick="showView('admin')" id="adminMenuItem" style="display:none;"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Panel Admin</div>
+                    <div class="dropdown-item" onclick="logout()"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Cerrar Sesión</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="role-selector">
+                <h3>Rol Demo</h3>
+                <div class="role-buttons">
+                    <button class="role-btn" onclick="changeRole('buyer')">🛒 Comprador</button>
+                    <button class="role-btn" onclick="changeRole('seller')">🏪 Vendedor</button>
+                    <button class="role-btn" onclick="changeRole('admin')">👑 Admin</button>
+                </div>
+            </div>
+            <div class="sidebar-section">
+                <div class="menu-item active" onclick="showView('feed')">🏠 Inicio</div>
+                <div class="menu-item" onclick="showView('myStores')">🏪 Mis Tiendas</div>
+                <div class="menu-item" onclick="showView('orders')">📦 Pedidos</div>
+                <div class="menu-item" onclick="showView('analytics')">📊 Estadísticas</div>
+            </div>
+            <div class="sidebar-section">
+                <h3>Categorías</h3>
+                <div class="menu-item">🎨 Arte & Diseño</div>
+                <div class="menu-item">👕 Moda & Ropa</div>
+                <div class="menu-item">🏠 Hogar & Deco</div>
+                <div class="menu-item">📱 Tecnología</div>
+                <div class="menu-item">🎮 Gaming</div>
+            </div>
+        </aside>
+
+        <main class="feed">
+            <!-- Feed View -->
+            <div id="feedView" class="view-section active">
+                <div class="create-post">
+                    <div class="create-post-header">
+                        <div class="create-post-avatar"></div>
+                        <div class="create-post-input" onclick="openModal('createPostModal')">¿Qué quieres compartir hoy?</div>
+                    </div>
+                    <div class="create-post-actions">
+                        <button class="action-btn" onclick="openModal('createPostModal')">📷 Imagen</button>
+                        <button class="action-btn" onclick="openModal('createProductModal')">🛍️ Producto</button>
+                        <button class="action-btn">📅 Evento</button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="filter-chip active">Todo</div>
+                    <div class="filter-chip">Siguiendo</div>
+                    <div class="filter-chip">Recomendados</div>
+                    <div class="filter-chip">Nuevos</div>
+                </div>
+                <div id="feedContainer"></div>
+            </div>
+
+            <!-- Marketplace View -->
+            <div id="marketplaceView" class="view-section">
+                <div class="table-header">
+                    <h3>🛍️ Explorar Marketplace</h3>
+                    <button class="btn btn-primary" onclick="openModal('createProductModal')">+ Agregar Producto</button>
+                </div>
+                <div class="filters">
+                    <div class="filter-chip active">Todos</div>
+                    <div class="filter-chip">Arte</div>
+                    <div class="filter-chip">Moda</div>
+                    <div class="filter-chip">Tecnología</div>
+                </div>
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+
+            <!-- Cart View -->
+            <div id="cartView" class="view-section">
+                <div class="table-header"><h3>🛒 Mi Carrito</h3></div>
+                <div id="cartContainer"></div>
+                <div class="table-container" style="margin-top:1rem;">
+                    <div style="padding:1.5rem;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Subtotal:</span><span id="subtotal">$0.00</span></div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Envío:</span><span>$10.00</span></div>
+                        <div style="display:flex;justify-content:space-between;font-size:1.25rem;font-weight:700;border-top:2px solid var(--border);padding-top:1rem;margin-top:1rem;"><span>Total:</span><span id="total" style="color:var(--primary);">$0.00</span></div>
+                        <button class="btn btn-primary" style="width:100%;margin-top:1rem;" onclick="checkout()">Proceder al Pago</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Stores View -->
+            <div id="myStoresView" class="view-section">
+                <div class="table-header">
+                    <h3>🏪 Mis Tiendas</h3>
+                    <button class="btn btn-primary" onclick="openModal('createStoreModal')">+ Crear Tienda</button>
+                </div>
+                <div id="myStoresContainer"></div>
+            </div>
+
+            <!-- Orders View -->
+            <div id="ordersView" class="view-section">
+                <div class="table-header"><h3>📦 Mis Pedidos</h3></div>
+                <div class="table-container">
+                    <table><thead><tr><th>ID</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="ordersTableBody"></tbody></table>
+                </div>
+            </div>
+
+            <!-- Admin View -->
+            <div id="adminView" class="view-section">
+                <div class="table-header"><h3>👑 Panel de Administración</h3></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value">1,234</div><div class="stat-label">Usuarios</div></div>
+                    <div class="stat-card"><div class="stat-value">456</div><div class="stat-label">Tiendas</div></div>
+                    <div class="stat-card"><div class="stat-value">8,920</div><div class="stat-label">Productos</div></div>
+                    <div class="stat-card"><div class="stat-value">$128.5k</div><div class="stat-label">Ingresos</div></div>
+                </div>
+                <div class="table-container">
+                    <div class="table-header"><h3>Usuarios</h3></div>
+                    <table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="adminUsersTable"></tbody></table>
+                </div>
+                <div class="table-container">
+                    <div class="table-header"><h3>Tiendas</h3></div>
+                    <table><thead><tr><th>Tienda</th><th>Vendedor</th><th>Categoría</th><th>Productos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="adminStoresTable"></tbody></table>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analyticsView" class="view-section">
+                <div class="table-header"><h3>📊 Estadísticas</h3></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value">2,543</div><div class="stat-label">Visitas</div></div>
+                    <div class="stat-card"><div class="stat-value">187</div><div class="stat-label">Ventas</div></div>
+                    <div class="stat-card"><div class="stat-value">$12,450</div><div class="stat-label">Ingresos</div></div>
+                    <div class="stat-card"><div class="stat-value">4.8⭐</div><div class="stat-label">Calificación</div></div>
+                </div>
+                <div class="table-container">
+                    <div class="table-header"><h3>Top Productos</h3></div>
+                    <table><thead><tr><th>Producto</th><th>Categoría</th><th>Ventas</th><th>Ingresos</th><th>Stock</th></tr></thead><tbody id="topProductsTable"></tbody></table>
+                </div>
+            </div>
+        </main>
+
+        <aside class="right-sidebar">
+            <div class="suggestions-section">
+                <div class="suggestions-header"><h3>Tiendas Sugeridas</h3><a href="#" class="see-all">Ver todo</a></div>
+                <div id="suggestedStores"></div>
+            </div>
+            <div class="suggestions-section">
+                <div class="suggestions-header"><h3>Tendencias</h3></div>
+                <div class="menu-item">#VeranoCreativo</div>
+                <div class="menu-item">#MinimalDesign</div>
+                <div class="menu-item">#EcoFriendly</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="createStoreModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Crear Tienda</h2><button class="close-modal" onclick="closeModal()">×</button></div>
+            <div class="modal-body">
+                <form onsubmit="handleCreateStore(event)">
+                    <div class="form-group"><label>Nombre *</label><input type="text" id="storeName" required></div>
+                    <div class="form-group"><label>Categoría *</label><select id="storeCategory" required><option value="">Selecciona</option><option value="arte">Arte</option><option value="moda">Moda</option><option value="tech">Tecnología</option></select></div>
+                    <div class="form-group"><label>Descripción *</label><textarea id="storeDescription" required></textarea></div>
+                    <button type="submit" class="submit-btn">Crear Tienda</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="createProductModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Agregar Producto</h2><button class="close-modal" onclick="closeModal()">×</button></div>
+            <div class="modal-body">
+                <form onsubmit="handleCreateProduct(event)">
+                    <div class="form-group"><label>Nombre *</label><input type="text" id="productName" required></div>
+                    <div class="form-group"><label>Precio *</label><input type="number" id="productPrice" step="0.01" required></div>
+                    <div class="form-group"><label>Categoría *</label><select id="productCategory" required><option value="">Selecciona</option><option value="arte">Arte</option><option value="moda">Moda</option></select></div>
+                    <div class="form-group"><label>Stock *</label><input type="number" id="productStock" required></div>
+                    <button type="submit" class="submit-btn">Publicar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="createPostModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Crear Publicación</h2><button class="close-modal" onclick="closeModal()">×</button></div>
+            <div class="modal-body">
+                <form onsubmit="handleCreatePost(event)">
+                    <div class="form-group"><textarea id="postContent" placeholder="¿Qué quieres compartir?" required></textarea></div>
+                    <button type="submit" class="submit-btn">Publicar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Notificaciones</h2><button class="close-modal" onclick="closeModal()">×</button></div>
+            <div class="modal-body" style="padding:0;"><div id="notificationsList"></div></div>
+        </div>
+    </div>
+
+    <script>
+        const appState = {
+            currentUser: { name: 'María González', role: 'buyer', initials: 'MG', id: 'u1' },
+            stores: [
+                { id: 's1', name: 'Arte Studio', category: 'arte', owner: 'Ana López', followers: 2500, description: 'Ilustraciones únicas', status: 'active', sales: 145, products: 23 },
+                { id: 's2', name: 'Moda Urbana', category: 'moda', owner: 'Carlos Ruiz', followers: 8900, description: 'Streetwear', status: 'active', sales: 892, products: 67 },
+                { id: 's3', name: 'Tech Gadgets', category: 'tech', owner: 'Luis Fernández', followers: 15200, description: 'Accesorios tech', status: 'active', sales: 1205, products: 134 },
+                { id: 's4', name: 'Home Deco', category: 'hogar', owner: 'María González', followers: 3200, description: 'Decoración', status: 'active', sales: 234, products: 45 }
+            ],
+            products: [
+                { id: 'p1', name: 'Ilustración Minimalista', price: 45.00, category: 'arte', store: 'Arte Studio', stock: 10, sales: 34 },
+                { id: 'p2', name: 'Hoodie Urban', price: 89.99, category: 'moda', store: 'Moda Urbana', stock: 25, sales: 156 },
+                { id: 'p3', name: 'Wireless Charger', price: 65.00, category: 'tech', store: 'Tech Gadgets', stock: 50, sales: 289 },
+                { id: 'p4', name: 'Lámpara LED', price: 120.00, category: 'tech', store: 'Tech Gadgets', stock: 15, sales: 78 },
+                { id: 'p5', name: 'Cuadro Abstracto', price: 180.00, category: 'arte', store: 'Arte Studio', stock: 5, sales: 12 },
+                { id: 'p6', name: 'Jeans Slim', price: 75.50, category: 'moda', store: 'Moda Urbana', stock: 40, sales: 201 }
+            ],
+            posts: [
+                { id: 'po1', store: 'Arte Studio', content: '¡Nueva colección! 🎨', likes: 248, comments: 34, time: '2h', liked: false },
+                { id: 'po2', store: 'Moda Urbana', content: 'FLASH SALE 🔥 30% OFF', likes: 892, comments: 127, time: '5h', liked: false },
+                { id: 'po3', store: 'Tech Gadgets', content: '📱 Nuevo lanzamiento', likes: 1205, comments: 89, time: '1d', liked: false }
+            ],
+            cart: [
+                { id: 'p1', name: 'Ilustración Minimalista', price: 45.00, quantity: 1, store: 'Arte Studio' },
+                { id: 'p2', name: 'Hoodie Urban', price: 89.99, quantity: 1, store: 'Moda Urbana' }
+            ],
+            orders: [
+                { id: 'ORD-001', date: '2025-12-28', items: 'Ilustración, Hoodie', total: 134.99, status: 'Enviado' },
+                { id: 'ORD-002', date: '2025-12-20', items: 'Wireless Charger', total: 65.00, status: 'Entregado' }
+            ],
+            notifications: [
+                { id: 'n1', title: 'Nueva venta', text: 'Vendiste "Ilustración"', time: '5m', unread: true },
+                { id: 'n2', title: 'Nuevo seguidor', text: 'Carlos te sigue', time: '1h', unread: true },
+                { id: 'n3', title: 'Pedido enviado', text: 'Pedido #ORD-001 enviado', time: '3h', unread: false }
+            ]
+        };
+
+        function initApp() {
+            renderFeed(); renderProducts(); renderCart(); renderMyStores(); renderOrders(); 
+            renderSuggestedStores(); renderNotifications(); renderAdminPanel(); renderAnalytics(); updateRole();
+        }
+
+        function renderFeed() {
+            document.getElementById('feedContainer').innerHTML = appState.posts.map(p => {
+                const s = appState.stores.find(st => st.name === p.store);
+                return `<div class="store-card">
+                    <div class="store-header">
+                        <div class="store-avatar" style="background:linear-gradient(135deg,#${Math.floor(Math.random()*16777215).toString(16)},#${Math.floor(Math.random()*16777215).toString(16)});"></div>
+                        <div class="store-info"><div class="store-name">${p.store}</div><div class="store-meta">${s.followers.toLocaleString()} seguidores · ${p.time}</div></div>
+                        <button class="store-follow-btn" onclick="toggleFollow('${s.id}')">Seguir</button>
+                    </div>
+                    <div class="store-content">
+                        <div class="store-description">${p.content}</div>
+                        <div class="store-gallery">
+                            <div class="gallery-item" style="background:linear-gradient(135deg,#667eea,#764ba2);"></div>
+                            <div class="gallery-item" style="background:linear-gradient(135deg,#f093fb,#f5576c);"></div>
+                            <div class="gallery-item" style="background:linear-gradient(135deg,#4facfe,#00f2fe);"></div>
+                        </div>
+                        <div class="store-actions">
+                            <div class="action-link ${p.liked?'liked':''}" onclick="toggleLike('${p.id}')">❤️ ${p.likes}</div>
+                            <div class="action-link">💬 ${p.comments}</div>
+                            <div class="action-link">🔗 Compartir</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderProducts() {
+            document.getElementById('productsGrid').innerHTML = appState.products.map(p => `
+                <div class="product-card" onclick="viewProduct('${p.id}')">
+                    <div class="product-image" style="background:linear-gradient(135deg,#${Math.floor(Math.random()*16777215).toString(16)},#${Math.floor(Math.random()*16777215).toString(16)});"></div>
+                    <div class="product-info">
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-price">$${p.price.toFixed(2)}</div>
+                        <div class="product-store">${p.store}</div>
+                        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:0.5rem;" onclick="event.stopPropagation();addToCart('${p.id}')">Agregar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCart() {
+            const c = document.getElementById('cartContainer');
+            if (appState.cart.length === 0) {
+                c.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-secondary);">Carrito vacío</div>';
+                updateCartTotal(); return;
+            }
+            c.innerHTML = appState.cart.map(i => `
+                <div class="cart-item">
+                    <div class="cart-item-image" style="background:linear-gradient(135deg,#${Math.floor(Math.random()*16777215).toString(16)},#${Math.floor(Math.random()*16777215).toString(16)});"></div>
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${i.name}</div>
+                        <div class="cart-item-store">${i.store}</div>
+                        <div class="cart-item-price">$${i.price.toFixed(2)}</div>
+                    </div>
+                    <div class="cart-item-actions">
+                        <button class="btn btn-danger btn-sm" onclick="removeFromCart('${i.id}')">Eliminar</button>
+                        <div class="quantity-selector">
+                            <button class="quantity-btn" onclick="updateQuantity('${i.id}',-1)">-</button>
+                            <span>${i.quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity('${i.id}',1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            updateCartTotal();
+        }
+
+        function updateCartTotal() {
+            const sub = appState.cart.reduce((s,i) => s + (i.price * i.quantity), 0);
+            const tot = sub + 10;
+            document.getElementById('subtotal').textContent = `$${sub.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${tot.toFixed(2)}`;
+            document.getElementById('cartBadge').textContent = appState.cart.length;
+        }
+
+        function renderMyStores() {
+            const c = document.getElementById('myStoresContainer');
+            const ms = appState.stores.filter(s => s.owner === appState.currentUser.name);
+            if (ms.length === 0) {
+                c.innerHTML = '<div style="padding:3rem;text-align:center;color:var(--text-secondary);"><p>Sin tiendas</p><button class="btn btn-primary" style="margin-top:1rem;" onclick="openModal(\'createStoreModal\')">Crear Primera Tienda</button></div>';
+                return;
+            }
+            c.innerHTML = ms.map(s => `
+                <div class="store-card">
+                    <div class="store-header">
+                        <div class="store-avatar" style="background:linear-gradient(135deg,#${Math.floor(Math.random()*16777215).toString(16)},#${Math.floor(Math.random()*16777215).toString(16)});"></div>
+                        <div class="store-info"><div class="store-name">${s.name}</div><div class="store-meta">${s.followers.toLocaleString()} seguidores</div></div>
+                        <button class="btn btn-secondary btn-sm">Editar</button>
+                    </div>
+                    <div class="store-content">
+                        <div class="store-description">${s.description}</div>
+                        <div class="stats-grid" style="margin-top:1rem;grid-template-columns:1fr 1fr;">
+                            <div style="text-align:center;"><div style="font-size:1.5rem;font-weight:700;color:var(--primary);">${s.products}</div><div style="font-size:0.875rem;color:var(--text-secondary);">Productos</div></div>
+                            <div style="text-align:center;"><div style="font-size:1.5rem;font-weight:700;color:var(--primary);">${s.sales}</div><div style="font-size:0.875rem;color:var(--text-secondary);">Ventas</div></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderOrders() {
+            document.getElementById('ordersTableBody').innerHTML = appState.orders.map(o => `
+                <tr>
+                    <td><strong>${o.id}</strong></td>
+                    <td>${o.date}</td>
+                    <td>${o.items}</td>
+                    <td><strong>$${o.total.toFixed(2)}</strong></td>
+                    <td><span class="status-badge ${o.status==='Entregado'?'status-active':'status-pending'}">${o.status}</span></td>
+                    <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderSuggestedStores() {
+            document.getElementById('suggestedStores').innerHTML = appState.stores.slice(0,4).map(s => `
+                <div class="suggestion-item">
+                    <div class="suggestion-avatar" style="background:linear-gradient(135deg,#${Math.floor(Math.random()*16777215).toString(16)},#${Math.floor(Math.random()*16777215).toString(16)});"></div>
+                    <div class="suggestion-info"><div class="suggestion-name">${s.name}</div><div class="suggestion-category">${s.category}</div></div>
+                    <button class="follow-btn-sm" onclick="toggleFollow('${s.id}')">Seguir</button>
+                </div>
+            `).join('');
+        }
+
+        function renderNotifications() {
+            document.getElementById('notificationsList').innerHTML = appState.notifications.map(n => `
+                <div class="notification-item ${n.unread?'unread':''}" onclick="markAsRead('${n.id}')">
+                    <div class="notification-title">${n.title}</div>
+                    <div class="notification-text">${n.text}</div>
+                    <div class="notification-time">Hace ${n.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminPanel() {
+            document.getElementById('adminUsersTable').innerHTML = [
+                { name: 'María González', email: 'maria@example.com', role: 'Vendedor', status: 'active' },
+                { name: 'Carlos Ruiz', email: 'carlos@example.com', role: 'Vendedor', status: 'active' },
+                { name: 'Ana López', email: 'ana@example.com', role: 'Comprador', status: 'active' }
+            ].map((u,i) => `
+                <tr>
+                    <td><strong>${u.name}</strong></td>
+                    <td>${u.email}</td>
+                    <td>${u.role}</td>
+                    <td><span class="status-badge status-active">Activo</span></td>
+                    <td><button class="btn btn-secondary btn-sm">Editar</button></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('adminStoresTable').innerHTML = appState.stores.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.owner}</td>
+                    <td>${s.category}</td>
+                    <td>${s.products}</td>
+                    <td><span class="status-badge status-active">Activa</span></td>
+                    <td><button class="btn btn-secondary btn-sm">Editar</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAnalytics() {
+            const top = [...appState.products].sort((a,b) => b.sales - a.sales).slice(0,5);
+            document.getElementById('topProductsTable').innerHTML = top.map(p => `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.category}</td>
+                    <td>${p.sales}</td>
+                    <td>$${(p.sales * p.price).toFixed(2)}</td>
+                    <td>${p.stock}</td>
+                </tr>
+            `).join('');
+        }
+
+        function showView(v) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            const map = { feed:'feedView', marketplace:'marketplaceView', cart:'cartView', myStores:'myStoresView', orders:'ordersView', admin:'adminView', analytics:'analyticsView' };
+            const t = document.getElementById(map[v]);
+            if (t) t.classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById('userDropdown').classList.remove('active');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('active')); }
+        function toggleUserDropdown() { document.getElementById('userDropdown').classList.toggle('active'); }
+
+        function changeRole(role) {
+            appState.currentUser.role = role;
+            const names = { buyer: 'Comprador', seller: 'Vendedor', admin: 'Administrador' };
+            appState.currentUser.name = role === 'admin' ? 'Admin Sistema' : role === 'seller' ? 'María González' : 'Juan Pérez';
+            if (role === 'seller') appState.stores[3].owner = appState.currentUser.name;
+            updateRole(); renderMyStores(); showNotification(`Rol: ${names[role]}`);
+        }
+
+        function updateRole() {
+            const names = { buyer: 'Comprador', seller: 'Vendedor', admin: 'Administrador' };
+            document.getElementById('userName').textContent = appState.currentUser.name;
+            document.getElementById('userRole').textContent = names[appState.currentUser.role];
+            document.getElementById('userInitials').textContent = appState.currentUser.name.split(' ').map(n => n[0]).join('');
+            document.getElementById('adminMenuItem').style.display = appState.currentUser.role === 'admin' ? 'flex' : 'none';
+            document.getElementById('cartBtn').style.display = appState.currentUser.role === 'buyer' ? 'flex' : 'none';
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.role-btn')[appState.currentUser.role === 'buyer' ? 0 : appState.currentUser.role === 'seller' ? 1 : 2].classList.add('active');
+        }
+
+        function addToCart(id) {
+            const p = appState.products.find(pr => pr.id === id);
+            const e = appState.cart.find(i => i.id === id);
+            if (e) e.quantity++; else appState.cart.push({ id: p.id, name: p.name, price: p.price, quantity: 1, store: p.store });
+            renderCart(); showNotification(`${p.name} agregado`);
+        }
+
+        function removeFromCart(id) {
+            appState.cart = appState.cart.filter(i => i.id !== id);
+            renderCart(); showNotification('Eliminado del carrito');
+        }
+
+        function updateQuantity(id, c) {
+            const i = appState.cart.find(it => it.id === id);
+            if (i) { i.quantity += c; if (i.quantity <= 0) removeFromCart(id); else renderCart(); }
+        }
+
+        function checkout() {
+            if (appState.cart.length === 0) { showNotification('Carrito vacío', 'error'); return; }
+            const t = appState.cart.reduce((s,i) => s + (i.price * i.quantity), 0) + 10;
+            appState.orders.unshift({ id: `ORD-${String(appState.orders.length + 1).padStart(3,'0')}`, date: new Date().toISOString().split('T')[0], items: appState.cart.map(i => i.name).join(', '), total: t, status: 'Procesando' });
+            appState.cart = []; renderCart(); renderOrders(); showNotification('¡Pedido realizado! 🎉'); showView('orders');
+        }
+
+        function handleCreateStore(e) {
+            e.preventDefault();
+            appState.stores.push({ id: `s${appState.stores.length + 1}`, name: document.getElementById('storeName').value, category: document.getElementById('storeCategory').value, owner: appState.currentUser.name, followers: 0, description: document.getElementById('storeDescription').value, status: 'active', sales: 0, products: 0 });
+            closeModal(); renderMyStores(); renderSuggestedStores(); showNotification('¡Tienda creada! 🎉'); e.target.reset();
+        }
+
+        function handleCreateProduct(e) {
+            e.preventDefault();
+            appState.products.push({ id: `p${appState.products.length + 1}`, name: document.getElementById('productName').value, price: parseFloat(document.getElementById('productPrice').value), category: document.getElementById('productCategory').value, store: appState.stores.find(s => s.owner === appState.currentUser.name)?.name || 'Mi Tienda', stock: parseInt(document.getElementById('productStock').value), sales: 0 });
+            closeModal(); renderProducts(); showNotification('¡Producto publicado! 🎉'); e.target.reset();
+        }
+
+        function handleCreatePost(e) {
+            e.preventDefault();
+            appState.posts.unshift({ id: `po${appState.posts.length + 1}`, store: appState.stores.find(s => s.owner === appState.currentUser.name)?.name || 'Mi Tienda', content: document.getElementById('postContent').value, likes: 0, comments: 0, time: 'ahora', liked: false });
+            closeModal(); renderFeed(); showNotification('¡Publicado! 🎉'); e.target.reset();
+        }
+
+        function toggleLike(id) {
+            const p = appState.posts.find(po => po.id === id);
+            if (p) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; renderFeed(); }
+        }
+
+        function toggleFollow(id) {
+            const s = appState.stores.find(st => st.id === id);
+            if (s) { s.following = !s.following; s.followers += s.following ? 1 : -1; renderFeed(); renderSuggestedStores(); showNotification(s.following ? `Sigues a ${s.name}` : `Dejaste de seguir`); }
+        }
+
+        function markAsRead(id) {
+            const n = appState.notifications.find(no => no.id === id);
+            if (n && n.unread) { n.unread = false; const u = appState.notifications.filter(no => no.unread).length; document.getElementById('notificationBadge').textContent = u; renderNotifications(); }
+        }
+
+        function viewProduct(id) { showNotification(`Ver: ${appState.products.find(p => p.id === id).name}`); }
+        function logout() { if (confirm('¿Cerrar sesión?')) { showNotification('Sesión cerrada'); setTimeout(() => location.reload(), 1500); } }
+
+        function showNotification(msg, type = 'success') {
+            const n = document.createElement('div');
+            n.style.cssText = `position:fixed;top:80px;right:20px;background:${type==='error'?'var(--danger)':'var(--success)'};color:white;padding:1rem 1.5rem;border-radius:8px;box-shadow:0 4px 12px var(--shadow);z-index:10000;animation:slideIn 0.3s`;
+            n.textContent = msg; document.body.appendChild(n);
+            setTimeout(() => { n.style.animation = 'slideOut 0.3s'; setTimeout(() => document.body.removeChild(n), 300); }, 3000);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = '@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(400px);opacity:0}}';
+        document.head.appendChild(style);
+
+        document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(); }));
+        document.addEventListener('click', e => {
+            const u = document.querySelector('.user-menu'), d = document.getElementById('userDropdown');
+            if (!u.contains(e.target) && !d.contains(e.target)) d.classList.remove('active');
+        });
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
